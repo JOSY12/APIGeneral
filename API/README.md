@@ -1,5 +1,7 @@
 # APIGeneral
 
+La [portada pública](https://apigeneral.vercel.app) muestra el estado de la API y PostgreSQL por separado, las aplicaciones conectadas y 46 rutas con sus permisos. Consulta [disponibilidad y respaldos](DISPONIBILIDAD_Y_RESPALDOS.md) para la política de pausas de Supabase y la ubicación del respaldo completo privado en GitHub.
+
 Demo de portafolio con Express, Clerk, PostgreSQL y Stripe test. Conserva las rutas /sena y /fastcheckout.
 
 Se mantiene la aplicación actual de Clerk y los proyectos actuales de Vercel. La guía de actualización está en [PREPARACION_DESPLIEGUE.md](PREPARACION_DESPLIEGUE.md); otra aplicación de autenticación o infraestructura de ensayo adicional son opcionales.

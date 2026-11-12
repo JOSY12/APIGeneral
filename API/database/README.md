@@ -1,5 +1,7 @@
 # Esquema de PostgreSQL
 
+El respaldo completo **con datos** se conserva en [JOSY12/APIGeneral-backups](https://github.com/JOSY12/APIGeneral-backups), repositorio privado del propietario. Los archivos de esta carpeta pública son estructura y datos ficticios de desarrollo. Consulta [disponibilidad y respaldos](../DISPONIBILIDAD_Y_RESPALDOS.md) para ubicaciones, alcance y recuperación después de formatear.
+
 ## Archivos
 
 - [schema.original.sql](schema.original.sql): volcado exacto de estructura de Supabase, sin filas, propietarios ni privilegios.

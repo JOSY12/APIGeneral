@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111210" />
+    <meta
+      name="description"
+      content="Estado, aplicaciones conectadas y referencia de rutas de APIGeneral. Un backend para los proyectos de Josmer."
+    />
+    <title>APIGeneral — Estado y rutas</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/assets/api/dashboard.css" />
+    <script src="/assets/api/dashboard.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#rutas">Saltar al listado de rutas</a>
+    <div class="shell">
+      <header class="topbar">
+        <a href="/" class="brand" aria-label="APIGeneral, inicio"
+          ><span class="brand-symbol">AG<span>_</span></span
+          ><span>JOSMER /<br />BACKEND LAB</span></a
+        >
+        <nav aria-label="Navegación principal">
+          <a href="#estado">Estado</a><a href="#proyectos">Proyectos</a
+          ><a href="#rutas">Rutas <span>↙</span></a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="square"></span> UN BACKEND PARA VARIAS IDEAS</p>
+            <h1 id="title">
+              API<span class="hero-outline">GENERAL<span class="title-period">.</span></span>
+            </h1>
+            <p class="hero-description">
+              El punto de conexión de mis proyectos.<br />Explora las rutas, entiende sus permisos y
+              comprueba qué está funcionando.
+            </p>
+            <div class="hero-actions">
+              <a href="#rutas" class="button primary"
+                >Explorar las {{ROUTE_COUNT}} rutas <span>↓</span></a
+              ><a href="/api/routes" class="text-link">Referencia JSON ↗</a>
+            </div>
+          </div>
+          <aside class="status-board" id="estado" aria-labelledby="status-title">
+            <div class="board-heading">
+              <h2 id="status-title">ESTADO DEL SISTEMA</h2>
+              <span class="live-label">LIVE CHECK</span>
+            </div>
+            <div class="status-block">
+              <div class="status-label"><span>01 / API</span><a href="/health">/health ↗</a></div>
+              <p class="status-value" id="api-status" data-state="pending">
+                SIN COMPROBAR<span class="status-dot"></span>
+              </p>
+              <p class="status-note" id="api-note">
+                La disponibilidad del servidor se comprueba por separado.
+              </p>
+            </div>
+            <div class="status-block">
+              <div class="status-label">
+                <span>02 / BASE DE DATOS</span><a href="/ready">/ready ↗</a>
+              </div>
+              <p class="status-value" id="db-status" data-state="pending">
+                SIN COMPROBAR<span class="status-dot"></span>
+              </p>
+              <p class="status-note" id="db-note">
+                Los datos de las aplicaciones dependen de esta conexión.
+              </p>
+            </div>
+            <div class="board-footer">
+              <span id="checked-at" role="status">Comprobación manual disponible.</span
+              ><button
+                type="button"
+                id="refresh-status"
+                aria-label="Volver a comprobar el estado de la API y la base de datos"
+              >
+                Actualizar ↻
+              </button>
+            </div>
+            <noscript
+              ><p class="no-script">
+                Abre /health y /ready para consultar el estado en JSON. Las rutas se pueden leer sin
+                JavaScript.
+              </p></noscript
+            >
+          </aside>
+        </section>
+
+        <div class="signal-strip" aria-label="Resumen de la API">
+          <span><strong>{{ROUTE_COUNT}}</strong> RUTAS HTTP</span
+          ><span><strong>{{PUBLIC_COUNT}}</strong> PÚBLICAS</span
+          ><span><strong>{{GROUP_COUNT}}</strong> GRUPOS</span
+          ><span class="strip-note">CADA RUTA, SU PERMISO <span>↘</span></span>
+        </div>
+
+        <section class="projects-section" id="proyectos" aria-labelledby="projects-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 / CONEXIONES</p>
+              <h2 id="projects-title">Quién consume esta API<span class="acid">.</span></h2>
+            </div>
+            <p>Dos experiencias.<br />Una base compartida.</p>
+          </div>
+          <div class="project-grid">
+            <a
+              class="project-card techsells"
+              href="https://proyecto-techsells.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="project-mark">TS<span>↗</span></span>
+              <div>
+                <span class="project-type">TIENDA DE TECNOLOGÍA</span>
+                <h3>Techsells</h3>
+                <p>
+                  Catálogo, cuentas, favoritos, carrito y pedidos. Sesiones con Clerk y pagos de
+                  demostración con Stripe.
+                </p>
+                <code>/sena/*</code>
+              </div></a
+            >
+            <a
+              class="project-card fastcheckout"
+              href="https://fast-checkout.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span class="project-mark">FC<span>↗</span></span>
+              <div>
+                <span class="project-type">COMPRA COMO INVITADO</span>
+                <h3>Fastcheckout</h3>
+                <p>
+                  Un checkout directo para su catálogo de zapatos. No necesitas una cuenta para
+                  iniciar una compra.
+                </p>
+                <code>/fastcheckout/*</code>
+              </div></a
+            >
+          </div>
+          <p class="connection-note">
+            <span>↳</span> Estas son las integraciones del proyecto. El estado de arriba mide la API
+            y su base; no comprueba la disponibilidad de cada frontend.
+          </p>
+        </section>
+
+        <section class="routes-section" id="rutas" aria-labelledby="routes-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">02 / REFERENCIA HTTP</p>
+              <h2 id="routes-title">Encuentra tu ruta<span class="acid">.</span></h2>
+            </div>
+            <a href="/api/routes" class="text-link">Ver catálogo JSON ↗</a>
+          </div>
+          <div class="route-tools">
+            <div class="search-box">
+              <label for="route-search">BUSCAR RUTA</label
+              ><input
+                id="route-search"
+                type="search"
+                placeholder="Ej. carrito, webhook, GET…"
+                autocomplete="off"
+              />
+            </div>
+            <div class="group-select">
+              <label for="route-group">GRUPO</label
+              ><select id="route-group">
+                <option value="">Todos los grupos</option>
+                {{GROUP_OPTIONS}}
+              </select>
+            </div>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filtrar por autorización">
+            <button type="button" class="filter active" data-filter="all" aria-pressed="true">
+              Todas</button
+            ><button type="button" class="filter" data-filter="public" aria-pressed="false">
+              Públicas</button
+            ><button type="button" class="filter" data-filter="clerk" aria-pressed="false">
+              Clerk · usuario</button
+            ><button type="button" class="filter" data-filter="admin" aria-pressed="false">
+              Clerk · admin</button
+            ><button type="button" class="filter" data-filter="webhooks" aria-pressed="false">
+              Firmas de proveedor</button
+            ><span id="route-results" role="status">{{ROUTE_COUNT}} rutas</span>
+          </div>
+          <p class="route-help">
+            Los parámetros <code>:id</code> se reemplazan por el identificador correspondiente. Las
+            rutas se documentan aquí; copiar una ruta no ejecuta peticiones ni modifica datos.
+          </p>
+          <div id="route-list">{{ROUTE_GROUPS}}</div>
+          <div class="empty-state" id="empty-routes" hidden>
+            <span>Ø</span>
+            <h3>No hay coincidencias</h3>
+            <p>Prueba con otro término o restablece los filtros.</p>
+            <button type="button" id="reset-filters" class="button">Restablecer filtros ↗</button>
+          </div>
+          <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="access-section" id="acceso" aria-labelledby="access-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">03 / CONTROL DE ACCESO</p>
+              <h2 id="access-title">La llave correcta<span class="acid">.</span></h2>
+            </div>
+          </div>
+          <div class="access-grid">
+            <div class="access-card">
+              <span class="card-label">01 / USUARIOS Y ADMINISTRADORES</span>
+              <h3>Clerk autentica.<br />La API autoriza.</h3>
+              <p>
+                Envía el token de tu sesión de Clerk en la cabecera Authorization. La API comprueba
+                tu perfil, suspensión, permisos y propiedad del recurso. Un token válido por sí solo
+                no da acceso a administración.
+              </p>
+              <pre><code>Authorization: Bearer &lt;token_de_Clerk&gt;</code></pre>
+            </div>
+            <div class="access-card">
+              <span class="card-label">02 / WEBHOOKS</span>
+              <h3>El proveedor<br />firma el evento.</h3>
+              <p>
+                Clerk usa las cabeceras <code>svix-*</code>; Stripe utiliza
+                <code>Stripe-Signature</code>. La API verifica la firma del cuerpo original con el
+                secreto del endpoint. Estos secretos permanecen en el servidor.
+              </p>
+              <div class="signature-tags"><span>CLERK → SVIX</span><span>STRIPE → HMAC</span></div>
+            </div>
+          </div>
+          <p class="access-footnote">
+            Supabase aloja PostgreSQL. Esta API conecta desde el servidor: no utiliza Supabase Auth
+            para iniciar sesión en las aplicaciones.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        <a href="#title" class="footer-brand">AG_</a>
+        <p>Hecho por Josmer.<br />Un proyecto que conecta proyectos.</p>
+        <a href="https://github.com/JOSY12/APIGeneral" target="_blank" rel="noopener noreferrer"
+          >Código en GitHub ↗</a
+        ><span class="footer-label">FIN DE LA REFERENCIA /</span>
+      </footer>
+    </div>
+  </body>
+</html>

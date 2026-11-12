@@ -12,5 +12,9 @@ export default [
       'no-dupe-keys': 'error',
       'valid-typeof': 'error'
     }
+  },
+  {
+    files: ['public/dashboard/*.js'],
+    languageOptions: { globals: globals.browser }
   }
 ]

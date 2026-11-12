@@ -11,6 +11,7 @@ import stripewebhook from '../Sena/Routes/StripeWebhook.js'
 import clerkwebhook from '../Sena/Routes/ClerkWebhook.js'
 import PagosStripe from '../Stripe.js'
 import { DBPostgres } from '../BDPostgres.js'
+import { dashboard } from './dashboard.js'
 
 // Injectable providers are server-side construction options, never request-controlled flags.
 export function createApp({
@@ -40,13 +41,16 @@ export function createApp({
     })
     next()
   })
-  app.get('/health', (req, res) => res.json({ status: 'ok' }))
+  // Documentation and liveness never depend on Clerk or PostgreSQL availability.
+  app.use(dashboard)
+  app.get('/health', (req, res) => res.set('Cache-Control', 'no-store').json({ status: 'ok' }))
   app.get('/ready', async (req, res) => {
+    res.set('Cache-Control', 'no-store')
     try {
       await DBPostgres.query('SELECT 1')
       res.json({ status: 'ok' })
     } catch {
-      res.status(503).json({ error: 'Base de datos no disponible' })
+      res.set('Retry-After', '30').status(503).json({ error: 'Base de datos no disponible' })
     }
   })
   // Provider callbacks must see exactly the signed bytes, before all body parsers.
@@ -73,13 +77,6 @@ export function createApp({
     next()
   })
   app.use('/sena', senaindex)
-  app.get('/', (req, res) =>
-    res
-      .type('html')
-      .send(
-        '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>APIGeneral</title></head><body><h1>APIGeneral</h1><p>Servidor activo</p></body></html>'
-      )
-  )
   app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }))
   app.use(errorHandler)
   return app
