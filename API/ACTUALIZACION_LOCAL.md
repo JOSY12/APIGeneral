@@ -1,3 +1,5 @@
+> Cierre de publicación, 12 de noviembre de 2026: ambos repositorios están publicados en GitHub y desplegados en Vercel. Pasaron la navegación pública y 14 comprobaciones autenticadas de la demo. Los fixtures se limpiaron. Estado vigente y alcance exacto: [PREPARACION_DESPLIEGUE.md](PREPARACION_DESPLIEGUE.md). Las secciones siguientes conservan resultados e hitos anteriores.
+
 # Actualización local de APIGeneral
 
 **Estado actual:** actualización probada; migraciones alojadas aplicadas con autorización expresa y Vercel preparado. Pendiente publicar los commits y verificar los despliegues. Estado vigente en [PREPARACION_DESPLIEGUE.md](PREPARACION_DESPLIEGUE.md); las secciones siguientes conservan el historial de implementación.

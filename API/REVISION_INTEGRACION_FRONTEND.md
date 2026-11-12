@@ -1,3 +1,5 @@
+> Cierre de publicación, 12 de noviembre de 2026: ambos repositorios están publicados en GitHub y desplegados en Vercel. Pasaron la navegación pública y 14 comprobaciones autenticadas de la demo. Los fixtures se limpiaron. Estado vigente y alcance exacto: [PREPARACION_DESPLIEGUE.md](PREPARACION_DESPLIEGUE.md). Las secciones siguientes conservan resultados e hitos anteriores.
+
 # Revisión conjunta de Techsells y APIGeneral
 
 Fecha: 12 de noviembre de 2026. Incluye los cambios locales de la otra sesión en `C:/Users/Josmer/Ts-React-Sena`. No se hizo commit, push, despliegue ni migración remota.

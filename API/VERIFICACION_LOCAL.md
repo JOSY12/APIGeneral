@@ -1,3 +1,5 @@
+> Cierre de publicación, 12 de noviembre de 2026: ambos repositorios están publicados en GitHub y desplegados en Vercel. Pasaron la navegación pública y 14 comprobaciones autenticadas de la demo. Los fixtures se limpiaron. Estado vigente y alcance exacto: [PREPARACION_DESPLIEGUE.md](PREPARACION_DESPLIEGUE.md). Las secciones siguientes conservan resultados e hitos anteriores.
+
 # Verificación local
 
 Actualizado: 12 de noviembre de 2026. Solo datos ficticios y ejemplos de proveedor en las bases locales; Supabase se consultó en lectura.
