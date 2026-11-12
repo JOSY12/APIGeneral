@@ -1,18 +1,13 @@
-# Usar una versión específica de Node.js para evitar cambios inesperados ejemplo node:20-alpine
-FROM node:latest  
-
-# Establecer el directorio de trabajo
+FROM node:24-alpine AS dependencies
 WORKDIR /usr/src/app
- 
- 
-# Copiar solo package.json antes de instalar dependencias
-COPY package*.json ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
-# Instalar dependencias con npm
-RUN npm install
-
-# Copiar el resto de los archivos después de instalar dependencias
-COPY . .
-
-# Usar el comando correcto para iniciar la app con npm
-CMD ["npm", "run", "dev"]
+FROM node:24-alpine
+ENV NODE_ENV=production
+WORKDIR /usr/src/app
+COPY --from=dependencies /usr/src/app/node_modules ./node_modules
+COPY --chown=node:node . .
+USER node
+EXPOSE 3000
+CMD ["node", "index.js"]

@@ -1,59 +1,36 @@
-# se aclara la version por si se requiere algo en particular
-# version: '3.8'
-# creo el servicio de node y abro servidor en puerto 3000 usando los datos .env y depende de la base de datos docker postgresql
-# conectado a la red local de docker networks:redlocal
-# depende de que postgres see inicie primero para poder concetarse al servidor
+# Dedicated local database; no production URL is used.
+# First run: npm run local:setup
+# Full app: docker compose --env-file .local/docker.env --profile api up -d --build
+name: apigeneral-local
+include:
+  - compose.local.yml
 services:
-  servidor_node_express:
-    container_name: servidor_node_express
+  api:
+    profiles: ['api']
     build:
       context: .
-      dockerfile: Dockerfile
-    volumes:
-      - .:/usr/src/app
-    ports:
-      - '3000:3000'
+      dockerfile: dockerfile
     env_file:
       - .env
+      - .env.local
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      DATABASE_URL: postgresql://apigeneral_local:${POSTGRES_PASSWORD:?Usa --env-file .local/docker.env}@db:5432/apigeneral_local
+    ports:
+      - '127.0.0.1:3000:3000'
     depends_on:
-      - basededatos_docker
-    networks:
-      - redlocal
-
-  # se crea la imagen de postgres en los puerto predeterminados
-  # y se usan los datos de conexion del .env se conecta a la red local de docker predeterminada
-  #  y crea el voluemn de postgres
-  basededatos_docker:
-    container_name: basededatos_docker
-    # remover la colation en UPDATE pg_database SET datcollversion = NULL WHERE datname = 'postgres,template1';
-    image: postgres:latest
-    ports:
-      - '5432:5432'
-    env_file:
-      - .env
-    volumes:
-      - postgres_docker_Data:/var/lib/postgresql/data
-    networks:
-      - redlocal
-  # uso ngrok para compartir servidor y probarlo en internet usando el key de ngrok privado
-  # servidor_ngrok_api:
-  #   container_name: servidor_ngrok_api
-  #   image: ngrok/ngrok:latest
-  #   restart: unless-stopped
-  #   env_file:
-  #     - .env
-  #   command: http servidor_node_express:3000
-  #   ports:
-  #     - '4040:4040'
-  #   networks:
-  #     - redlocal
-  #   depends_on:
-  #     - servidor_node_express
-
-  # decidi usar el fowardporting the vscode por que es extremandamente mas facil y rapido que ngrok y funciona perfecto
-
-volumes:
-  postgres_docker_Data:
-
-networks:
-  redlocal:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+        ]
+      interval: 5s
+      timeout: 4s
+      start_period: 5s
+      retries: 6

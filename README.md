@@ -1,24 +1,22 @@
-# apigeneral
+# APIGeneral
 
-apiparapaginasgenerales
+API Express con Clerk, PostgreSQL y Stripe, preparada para pruebas locales antes de desplegar en Vercel.
 
-# Uso de gpg
+- [Preparación y uso local](API/README.md)
+- [Cambios y pasos pendientes antes de publicar](API/ACTUALIZACION_LOCAL.md)
+- [Resultados de verificación](API/VERIFICACION_LOCAL.md)
+- [Esquema portable y restauración](API/database/README.md)
+- [Diagrama de tablas](API/database/DIAGRAMA.md)
+- [Informe inicial de revisión](INFORME_REVISION_APIGENERAL.md)
 
-# Crear
+Desde API, con Docker Desktop iniciado y Node 24:
 
-gpg -c archivo_env
+~~~powershell
+npm ci --ignore-scripts
+npm run local:setup
+npm run dev
+~~~
 
-# Descifrar
+La API utiliza http://localhost:3000. También puede ejecutarse completamente con Docker mediante npm run docker:up.
 
-m
-gpg -d .env.gpg > .env
-
-npm install
-docker compose up
-
-# Verificar conexion ngrok para test locales
-
-ngrok http 3000
-en localhost:4040 se ve el ngrok
-
-gpg ps> @@@@@@@@
+Los secretos van en archivos locales ignorados o en variables de Vercel. Las migraciones son explícitas y se prueban contra una base separada. No se ejecutan al arrancar el servidor.

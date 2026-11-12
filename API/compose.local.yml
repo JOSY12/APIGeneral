@@ -1,0 +1,17 @@
+name: apigeneral-local
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: apigeneral-postgres-local
+    env_file: .local/docker.env
+    ports:
+      - '127.0.0.1:55432:5432'
+    volumes:
+      - apigeneral_local_pgdata_v1:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U apigeneral_local -d apigeneral_local']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  apigeneral_local_pgdata_v1:

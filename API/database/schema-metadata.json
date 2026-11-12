@@ -1,0 +1,877 @@
+{
+  "exportedAt": "2026-11-11",
+  "project": "basededatos",
+  "schemas": ["sena", "public"],
+  "tables": [
+    {
+      "name": "sena.compras",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "usuario_id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "sesion_id_compra",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable", "unique"]
+        },
+        {
+          "name": "pago_id_compra",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable", "unique"]
+        },
+        {
+          "name": "estado",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "fecha_compra",
+          "data_type": "timestamp without time zone",
+          "format": "timestamp",
+          "options": ["nullable", "updatable"],
+          "default_value": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "recibido",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": ["nullable", "updatable"],
+          "default_value": "false"
+        },
+        {
+          "name": "enviado",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": ["nullable", "updatable"],
+          "default_value": "false"
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "direcciones_compras_id_fkey",
+          "source_table": "sena.direcciones_compras",
+          "source_columns": ["id"],
+          "target_table": "sena.compras",
+          "target_columns": ["sesion_id_compra"]
+        },
+        {
+          "name": "compras_productos_sesion_id_compra_fkey",
+          "source_table": "sena.compras_productos",
+          "source_columns": ["sesion_id_compra"],
+          "target_table": "sena.compras",
+          "target_columns": ["sesion_id_compra"]
+        },
+        {
+          "name": "compras_usuario_id_fkey",
+          "source_table": "sena.compras",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.atributos_usuarios",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "administrador",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": ["nullable", "updatable"],
+          "default_value": "false"
+        },
+        {
+          "name": "baneado",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": ["nullable", "updatable"],
+          "default_value": "false"
+        },
+        {
+          "name": "rol",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"],
+          "default_value": "'comprador'::text",
+          "check": "rol = ANY (ARRAY['comprador'::text, 'administrador'::text])"
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "atributos_usuarios_id_fkey",
+          "source_table": "sena.atributos_usuarios",
+          "source_columns": ["id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.usuarios",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "nombre",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "apellido",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "apodo",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "email",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable", "unique"]
+        },
+        {
+          "name": "fecha_registro",
+          "data_type": "timestamp without time zone",
+          "format": "timestamp",
+          "options": ["nullable", "updatable"],
+          "default_value": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "foto_perfil",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "direcciones_usuarios_usuario_id_fkey",
+          "source_table": "sena.direcciones_usuarios",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "atributos_usuarios_id_fkey",
+          "source_table": "sena.atributos_usuarios",
+          "source_columns": ["id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "carritos_id_fkey",
+          "source_table": "sena.carritos",
+          "source_columns": ["id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "comentarios_productos_usuario_id_fkey",
+          "source_table": "sena.comentarios_productos",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "compras_usuario_id_fkey",
+          "source_table": "sena.compras",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "favoritos_usuario_id_fkey",
+          "source_table": "sena.favoritos",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "notificaciones_usuario_id_fkey",
+          "source_table": "sena.notificaciones",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.carritos",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "carritos_productos_carrito_id_fkey",
+          "source_table": "sena.carritos_productos",
+          "source_columns": ["carrito_id"],
+          "target_table": "sena.carritos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "carritos_id_fkey",
+          "source_table": "sena.carritos",
+          "source_columns": ["id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.carritos_productos",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "carrito_id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "producto_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"]
+        },
+        {
+          "name": "cantidad",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["nullable", "updatable"],
+          "default_value": "1",
+          "check": "cantidad >= 1"
+        }
+      ],
+      "primary_keys": ["carrito_id", "producto_id"],
+      "foreign_key_constraints": [
+        {
+          "name": "carritos_productos_carrito_id_fkey",
+          "source_table": "sena.carritos_productos",
+          "source_columns": ["carrito_id"],
+          "target_table": "sena.carritos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "carritos_productos_producto_id_fkey",
+          "source_table": "sena.carritos_productos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.categorias",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "nombre",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable", "unique"]
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "categorias_productos_categoria_id_fkey",
+          "source_table": "sena.categorias_productos",
+          "source_columns": ["categoria_id"],
+          "target_table": "sena.categorias",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.categorias_productos",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "categoria_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"]
+        },
+        {
+          "name": "producto_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"]
+        }
+      ],
+      "primary_keys": ["categoria_id", "producto_id"],
+      "foreign_key_constraints": [
+        {
+          "name": "categorias_productos_producto_id_fkey",
+          "source_table": "sena.categorias_productos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "categorias_productos_categoria_id_fkey",
+          "source_table": "sena.categorias_productos",
+          "source_columns": ["categoria_id"],
+          "target_table": "sena.categorias",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.comentarios_productos",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "producto_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"]
+        },
+        {
+          "name": "usuario_id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "titulo",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "comentario",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "calificacion",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["updatable"],
+          "default_value": "0"
+        },
+        {
+          "name": "fecha_comentario",
+          "data_type": "timestamp without time zone",
+          "format": "timestamp",
+          "options": ["nullable", "updatable"],
+          "default_value": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "comentarios_productos_producto_id_fkey",
+          "source_table": "sena.comentarios_productos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "comentarios_productos_usuario_id_fkey",
+          "source_table": "sena.comentarios_productos",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.imagenes_producto",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "producto_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"]
+        },
+        {
+          "name": "public_id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "url",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "imagenes_producto_producto_id_fkey",
+          "source_table": "sena.imagenes_producto",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.productos",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "nombre",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"],
+          "check": "TRIM(BOTH FROM nombre) <> ''::text"
+        },
+        {
+          "name": "estado",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"],
+          "default_value": "'Disponible'::text",
+          "check": "estado = ANY (ARRAY['Disponible'::text, 'Agotado'::text, 'Pendiente'::text])"
+        },
+        {
+          "name": "precio",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["nullable", "updatable"],
+          "default_value": "1",
+          "check": "precio >= 1"
+        },
+        {
+          "name": "stock",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["nullable", "updatable"],
+          "default_value": "1"
+        },
+        {
+          "name": "descripcion",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"],
+          "default_value": "'producto en venta'::text"
+        },
+        {
+          "name": "fecha_creado",
+          "data_type": "timestamp without time zone",
+          "format": "timestamp",
+          "options": ["nullable", "updatable"],
+          "default_value": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "imagenes_producto_producto_id_fkey",
+          "source_table": "sena.imagenes_producto",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "carritos_productos_producto_id_fkey",
+          "source_table": "sena.carritos_productos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "categorias_productos_producto_id_fkey",
+          "source_table": "sena.categorias_productos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "comentarios_productos_producto_id_fkey",
+          "source_table": "sena.comentarios_productos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "compras_productos_producto_id_fkey",
+          "source_table": "sena.compras_productos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "favoritos_producto_id_fkey",
+          "source_table": "sena.favoritos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.compras_productos",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "sesion_id_compra",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "producto_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"]
+        },
+        {
+          "name": "cantidad",
+          "data_type": "integer",
+          "format": "int4",
+          "options": ["updatable"]
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "compras_productos_sesion_id_compra_fkey",
+          "source_table": "sena.compras_productos",
+          "source_columns": ["sesion_id_compra"],
+          "target_table": "sena.compras",
+          "target_columns": ["sesion_id_compra"]
+        },
+        {
+          "name": "compras_productos_producto_id_fkey",
+          "source_table": "sena.compras_productos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.favoritos",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "usuario_id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "producto_id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"]
+        },
+        {
+          "name": "fecha_agregado",
+          "data_type": "timestamp without time zone",
+          "format": "timestamp",
+          "options": ["nullable", "updatable"],
+          "default_value": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "favoritos_usuario_id_fkey",
+          "source_table": "sena.favoritos",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        },
+        {
+          "name": "favoritos_producto_id_fkey",
+          "source_table": "sena.favoritos",
+          "source_columns": ["producto_id"],
+          "target_table": "sena.productos",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.notificaciones",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "usuario_id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "titulo",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "descripcion",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "visto",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": ["nullable", "updatable"],
+          "default_value": "false"
+        },
+        {
+          "name": "fecha_creacion",
+          "data_type": "timestamp without time zone",
+          "format": "timestamp",
+          "options": ["nullable", "updatable"],
+          "default_value": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "icono",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"],
+          "default_value": "'https://res.cloudinary.com/rebelion/image/upload/v1748659785/notificacionsinnombre_tc3qfg.png'::text"
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "notificaciones_usuario_id_fkey",
+          "source_table": "sena.notificaciones",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        }
+      ]
+    },
+    {
+      "name": "sena.direcciones_compras",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "nombre_comprador",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "ciudad",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "direccion",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "nota",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "telefono",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "codigo_postal",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        }
+      ],
+      "primary_keys": [],
+      "foreign_key_constraints": [
+        {
+          "name": "direcciones_compras_id_fkey",
+          "source_table": "sena.direcciones_compras",
+          "source_columns": ["id"],
+          "target_table": "sena.compras",
+          "target_columns": ["sesion_id_compra"]
+        }
+      ]
+    },
+    {
+      "name": "sena.direcciones_usuarios",
+      "rls_enabled": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "uuid",
+          "format": "uuid",
+          "options": ["updatable"],
+          "default_value": "gen_random_uuid()"
+        },
+        {
+          "name": "usuario_id",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "nombre_comprador",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "ciudad",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "direccion",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "nota",
+          "data_type": "text",
+          "format": "text",
+          "options": ["nullable", "updatable"]
+        },
+        {
+          "name": "telefono",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "codigo_postal",
+          "data_type": "text",
+          "format": "text",
+          "options": ["updatable"]
+        },
+        {
+          "name": "fecha_agregado",
+          "data_type": "timestamp without time zone",
+          "format": "timestamp",
+          "options": ["nullable", "updatable"],
+          "default_value": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "predeterminada",
+          "data_type": "boolean",
+          "format": "bool",
+          "options": ["nullable", "updatable"],
+          "default_value": "false"
+        }
+      ],
+      "primary_keys": ["id"],
+      "foreign_key_constraints": [
+        {
+          "name": "direcciones_usuarios_usuario_id_fkey",
+          "source_table": "sena.direcciones_usuarios",
+          "source_columns": ["usuario_id"],
+          "target_table": "sena.usuarios",
+          "target_columns": ["id"]
+        }
+      ]
+    }
+  ]
+}

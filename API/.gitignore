@@ -2,3 +2,10 @@ node_modules
 
 .vercel
 .env
+.env.*
+!.env.example
+coverage/
+node_modules/
+.local/
+*.log
+supabase/.temp/

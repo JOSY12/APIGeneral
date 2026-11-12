@@ -1,0 +1,44 @@
+name: API checks
+on:
+  push:
+    paths: ['API/**', '.github/workflows/api-ci.yml']
+  pull_request:
+    paths: ['API/**', '.github/workflows/api-ci.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: API
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: apigeneral_local
+          POSTGRES_PASSWORD: local_fixture_only
+          POSTGRES_DB: apigeneral_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U apigeneral_local -d apigeneral_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: API/package-lock.json
+      - run: npm ci --ignore-scripts --no-fund
+      - name: Configure isolated fixtures
+        run: |
+          printf '%s\n' \
+            'DATABASE_URL=postgresql://apigeneral_local:local_fixture_only@127.0.0.1:5432/apigeneral_test' \
+            'TEST_DATABASE_URL=postgresql://apigeneral_local:local_fixture_only@127.0.0.1:5432/apigeneral_test' \
+            'ALLOWED_ORIGINS=http://localhost:5173' > .env.local
+      - run: npm run check
+      - run: npm run test:integration
+      - run: npm audit --audit-level=high

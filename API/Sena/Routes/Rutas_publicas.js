@@ -1,4 +1,6 @@
 import { Router } from 'express'
+import { requireSignedIn, requireActiveUser, requireAdmin } from '../../src/auth.js'
+import { validateId } from '../../src/validation.js'
 import {
   categorias,
   comentarios_producto,
@@ -11,12 +13,18 @@ import {
 const rutaspublicas = Router()
 
 rutaspublicas.get('/productos', listar_productos)
-rutaspublicas.get('/productos_admin', listar_productos_admin)
+rutaspublicas.get(
+  '/productos_admin',
+  requireSignedIn,
+  requireActiveUser,
+  requireAdmin,
+  listar_productos_admin
+)
 
 rutaspublicas.get('/inicio_landing_page', landing_page_productos)
 
-rutaspublicas.get('/productos/:id', detalle_producto)
+rutaspublicas.get('/productos/:id', validateId, detalle_producto)
 rutaspublicas.get('/categorias', categorias)
-rutaspublicas.get('/comentarios/:id', comentarios_producto)
+rutaspublicas.get('/comentarios/:id', validateId, comentarios_producto)
 
 export default rutaspublicas

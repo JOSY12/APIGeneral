@@ -1,27 +1,48 @@
 {
   "name": "api",
-  "version": "1.0.0",
-  "description": "",
+  "version": "1.1.0",
+  "description": "API de comercio con Clerk, PostgreSQL y Stripe",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "dev": "node --watch index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js",
+    "db:export": "node scripts/export-schema.js",
+    "db:local": "node scripts/local-db.js setup",
+    "db:seed": "node scripts/local-db.js seed",
+    "db:migrate": "node scripts/migrate.js",
+    "local:setup": "node scripts/local-db.js setup && node scripts/migrate.js && node scripts/local-db.js seed",
+    "docker:up": "docker compose --env-file .local/docker.env --profile api up -d --build --wait",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm test"
+  },
+  "engines": {
+    "node": "24.x"
   },
   "author": "Josmer bertel calle",
   "license": "ISC",
   "dependencies": {
-    "@clerk/clerk-sdk-node": "^5.1.6",
-    "@clerk/express": "^1.4.4",
-    "cloudinary": "^2.6.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.5.0",
-    "express": "^5.1.0",
-    "pg": "^8.14.1",
-    "stripe": "^15.7.0",
-    "uuidv4": "^6.2.13"
+    "@clerk/express": "2.1.88",
+    "cors": "2.8.6",
+    "dotenv": "16.5.0",
+    "express": "5.3.0",
+    "helmet": "8.3.0",
+    "pg": "8.23.1",
+    "stripe": "23.1.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "morgan": "^1.10.0"
+    "eslint": "10.14.0",
+    "globals": "^16.5.0",
+    "prettier": "3.10.0",
+    "supertest": "^7.1.4"
+  },
+  "overrides": {
+    "path-to-regexp": "8.4.2",
+    "minimatch": "11.0.1"
   }
 }

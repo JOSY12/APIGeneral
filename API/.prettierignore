@@ -1,0 +1,9 @@
+node_modules/
+.local/
+.env*
+.env.gpg
+coverage/
+package-lock.json
+database/schema.original.sql
+database/schema.sql
+supabase/migrations/
