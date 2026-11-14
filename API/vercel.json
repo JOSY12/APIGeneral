@@ -14,6 +14,5 @@
       "src": "/(.*)",
       "dest": "/"
     }
-  ],
-  "installCommand": "npx --yes --package=npm@11.21.2 npm ci --ignore-scripts"
+  ]
 }
