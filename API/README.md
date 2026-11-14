@@ -1,5 +1,7 @@
 # APIGeneral
 
+Versiones exactas y límites de reproducción: [DEPENDENCIAS.md](DEPENDENCIAS.md).
+
 La [portada pública](https://apigeneral.vercel.app) muestra el estado de la API y PostgreSQL por separado, las aplicaciones conectadas y 46 rutas con sus permisos. Consulta [disponibilidad y respaldos](DISPONIBILIDAD_Y_RESPALDOS.md) para la política de pausas de Supabase y la ubicación del respaldo completo privado en GitHub.
 
 Demo de portafolio con Express, Clerk, PostgreSQL y Stripe test. Conserva las rutas /sena y /fastcheckout.
@@ -8,7 +10,7 @@ Se mantiene la aplicación actual de Clerk y los proyectos actuales de Vercel. L
 
 ## Probar en local
 
-Requisitos: Node 24, npm y Docker Desktop con motor Linux. Desde API:
+Requisitos: Node 26.13.1 LTS, npm 11.21.2 y Docker Desktop con motor Linux. Desde API:
 
 ```powershell
 npm ci --ignore-scripts
@@ -38,7 +40,7 @@ Después de local:setup:
 npm run docker:up
 ```
 
-Ejecuta Node 24 con dependencias de producción y usuario sin privilegios. La imagen excluye archivos de secretos, .local y node_modules del host. No ejecutes otra API simultáneamente en el puerto 3000.
+Ejecuta Node 26.13.1 con dependencias de producción y usuario sin privilegios. La imagen excluye archivos de secretos, .local y node_modules del host. No ejecutes otra API simultáneamente en el puerto 3000.
 
 Para volver al servidor Node del host:
 
@@ -120,7 +122,7 @@ Esquema, restauración y límites: [database/README.md](database/README.md).
 
 Las migraciones son explícitas: no corren en el arranque ni el build de Vercel. db:migrate solo admite bases locales dedicadas.
 
-Antes de publicar sigue [ACTUALIZACION_LOCAL.md](ACTUALIZACION_LOCAL.md). La integración Git puede seguir haciendo push → Vercel una vez preparados secretos, permisos y migraciones. El CI usa Node 24 y PostgreSQL efímero, sin credenciales productivas.
+Antes de publicar sigue [ACTUALIZACION_LOCAL.md](ACTUALIZACION_LOCAL.md). La integración Git puede seguir haciendo push → Vercel una vez preparados secretos, permisos y migraciones. El CI usa Node 26.13.1 y PostgreSQL efímero, sin credenciales productivas.
 
 El workflow por s? solo no bloquea un despliegue autom?tico de Vercel. Configura los checks obligatorios y la protecci?n de la rama antes de usarlo como barrera de publicaci?n.
 

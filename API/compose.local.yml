@@ -1,7 +1,7 @@
 name: apigeneral-local
 services:
   db:
-    image: postgres:15-alpine
+    image: postgres:15.19-alpine@sha256:eab009ce9447a891d9482702d370bbf132c18563bb87cfdcc2b815c6d3b0372f
     container_name: apigeneral-postgres-local
     env_file: .local/docker.env
     ports:

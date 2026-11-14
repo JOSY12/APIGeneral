@@ -4,8 +4,16 @@
     {
       "src": "index.js",
       "use": "@vercel/node",
-      "config": { "includeFiles": "public/dashboard/**" }
+      "config": {
+        "includeFiles": "public/dashboard/**"
+      }
     }
   ],
-  "routes": [{ "src": "/(.*)", "dest": "/" }]
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/"
+    }
+  ],
+  "installCommand": "npx --yes --package=npm@11.21.2 npm ci --ignore-scripts"
 }

@@ -14,7 +14,7 @@ jobs:
         working-directory: API
     services:
       postgres:
-        image: postgres:15-alpine
+        image: postgres:15.19-alpine@sha256:eab009ce9447a891d9482702d370bbf132c18563bb87cfdcc2b815c6d3b0372f
         env:
           POSTGRES_USER: apigeneral_local
           POSTGRES_PASSWORD: local_fixture_only
@@ -24,14 +24,15 @@ jobs:
           --health-cmd "pg_isready -U apigeneral_local -d apigeneral_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '24'
+          node-version-file: API/.nvmrc
           cache: npm
           cache-dependency-path: API/package-lock.json
+      - run: npm install --global npm@11.21.2 --ignore-scripts --no-fund
       - run: npm ci --ignore-scripts --no-fund
       - name: Configure isolated fixtures
         run: |
