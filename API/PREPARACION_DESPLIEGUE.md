@@ -1,4 +1,4 @@
-> Actualizaci?n de dependencias del 14 de noviembre de 2026: el proyecto pasa a Node 26 y versiones exactas. Consulta [DEPENDENCIAS.md](DEPENDENCIAS.md) para las versiones y comprobaciones vigentes. El documento siguiente conserva el historial de la publicaci?n inicial.
+> Estado vigente: producción usa Node 26.x y el código está publicado. Las verificaciones de la actualización están en [DEPENDENCIAS.md](DEPENDENCIAS.md), y el cron diario y la recuperación de Supabase en [DISPONIBILIDAD_Y_RESPALDOS.md](DISPONIBILIDAD_Y_RESPALDOS.md). El documento siguiente conserva el historial de la publicación inicial.
 
 # Publicación y verificación de la demo de portafolio
 

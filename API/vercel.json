@@ -1,5 +1,11 @@
 {
   "version": 2,
+  "crons": [
+    {
+      "path": "/ready",
+      "schedule": "17 13 * * *"
+    }
+  ],
   "builds": [
     {
       "src": "index.js",

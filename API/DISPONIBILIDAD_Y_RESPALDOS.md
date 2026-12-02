@@ -1,6 +1,6 @@
 # Portada, disponibilidad y respaldos
 
-Actualizado el 12 de noviembre de 2026.
+Actualizado el 2 de diciembre de 2026.
 
 ## Portada de APIGeneral
 
@@ -8,7 +8,7 @@ La raíz `/` muestra un panel neobrutalista oscuro, adaptable a móvil. Incluye 
 
 Las rutas de cuentas usan Clerk; las de administración añaden comprobaciones de permisos en PostgreSQL. Los webhooks utilizan firmas de Clerk/Svix o Stripe, no sesiones de usuario. Fastcheckout conserva su compra anónima. Supabase Auth no se utiliza para iniciar sesión en estas aplicaciones.
 
-La portada, sus recursos, `/api/routes` y `/health` se sirven antes de la autenticación y sin consultar PostgreSQL. El estado de la base se obtiene por separado desde `/ready`. Los estados se consultan al abrir el panel y al pulsar Actualizar; no hay sondeo continuo ni una tarea programada de mantenimiento.
+La portada, sus recursos, `/api/routes` y `/health` se sirven antes de la autenticación y sin consultar PostgreSQL. El estado de la base se obtiene por separado desde `/ready`. Los estados se consultan al abrir el panel y al pulsar Actualizar; el navegador no hace sondeo continuo. Vercel ejecuta además una comprobación diaria independiente de PostgreSQL.
 
 Los errores reconocidos de conexión temporal se traducen a HTTP 503 con `Retry-After: 30` y un mensaje sin detalles internos. Las validaciones, permisos y conflictos de negocio mantienen sus respuestas anteriores. Esto permite que la API siga respondiendo e informa de la indisponibilidad; no permite leer o escribir datos en una base pausada.
 
@@ -29,7 +29,15 @@ Los volcados originales permanecen intactos. La variante `.restore.sql` solo tol
 
 Supabase puede pausar proyectos gratuitos con poca actividad durante una semana. Su documentación indica que los planes de pago no se pausan por inactividad. [Política oficial de pausas](https://supabase.com/docs/guides/platform/free-project-pausing).
 
-Para el portafolio puedes mantener el plan gratuito, revisar las alertas del proveedor y monitorizar `/ready` para detectar indisponibilidad. La actividad real puede reducir las pausas; un ping no ofrece una garantía de disponibilidad. Si el proyecto ya aparece pausado, utiliza **Resume project** en Supabase. Si necesitas evitar las pausas por inactividad, la opción respaldada por el proveedor es un plan de pago. No se cambió el plan ni se configuraron servicios de pago.
+El 2 de diciembre se reactivó el proyecto pausado y se confirmó ACTIVE_HEALTHY, una consulta SQL correcta, 21 tablas de la aplicación y las cuatro migraciones registradas. El endpoint publicado `/ready` respondió 200 con status=ok y sin caché. Una petición a una base que ya está pausada no la reactiva por sí sola.
+
+`vercel.json` configura un cron diario a `/ready`, con expresión `17 13 * * *`: 13:17 UTC / 08:17 de Colombia. En Hobby la ejecución puede ocurrir dentro de la hora prevista. Se activa únicamente cuando esa configuración se despliega en producción; no depende de este PC, GitHub Actions ni visitas al frontend.
+
+La petición ejecuta `SELECT 1` sin caché y comprueba la conexión real. No escribe datos, utiliza las credenciales del servidor y devuelve 503 si PostgreSQL no responde. Los resultados se consultan en los logs y Cron Jobs del proyecto de Vercel. El cron no reintenta automáticamente ni envía notificaciones externas; un fallo requiere revisar esos registros y el estado de Supabase.
+
+Supabase evalúa la actividad de los últimos siete días. Esta consulta diaria busca reducir las pausas por poca actividad y detectar caídas; no garantiza que el proveedor nunca pause el proyecto. Mantén las alertas del proveedor. Si necesitas excluir la pausa por inactividad, Supabase indica contratar un plan de pago. Se conserva el plan actual.
+
+Fuentes: [pausas de Supabase](https://supabase.com/docs/guides/platform/free-project-pausing), [configuración de Cron Jobs](https://vercel.com/docs/cron-jobs/quickstart) y [límites de Hobby](https://vercel.com/docs/cron-jobs/usage-and-pricing).
 
 Al compartir PostgreSQL, Techsells y las operaciones de Fastcheckout que consultan esa base comparten también su disponibilidad. Para independencia total necesitarían bases separadas; trasladarlas a otra API con la misma base no elimina esa dependencia. Los archivos del frontend pueden seguir cargando mientras las operaciones que necesitan datos devuelven un error controlado.
 

@@ -1,3 +1,4 @@
+> Verificación del 2 de diciembre de 2026: Node 26.13.1 y npm 11.21.2 seleccionados con `scripts/use-local-toolchain.ps1`; formato, lint, 5 pruebas unitarias y 25 de integración PostgreSQL aprobados. `npm audit` devuelve cero vulnerabilidades tras fijar cross-spawn 7.1.0. PostgreSQL local está levantado. Supabase fue reactivado, las cuatro migraciones coinciden y `/ready` publicado devuelve 200. El cron diario está configurado en `vercel.json` y se activa al publicar en producción. Sigue pendiente aplicar los parches del PostgreSQL administrado desde Supabase; la revisión de Cloudinary depende de la configuración de esa cuenta y del frontend. Las secciones siguientes conservan las evidencias históricas de noviembre.
 > Cierre de publicación, 12 de noviembre de 2026: ambos repositorios están publicados en GitHub y desplegados en Vercel. Pasaron la navegación pública y 14 comprobaciones autenticadas de la demo. Los fixtures se limpiaron. Estado vigente y alcance exacto: [PREPARACION_DESPLIEGUE.md](PREPARACION_DESPLIEGUE.md). Las secciones siguientes conservan resultados e hitos anteriores.
 
 # Verificación local
@@ -40,9 +41,9 @@ La suite cubre roles/propiedad, SQL con apóstrofos, validación, rollback de pr
 
 Los errores registrados al ejecutar casos de fallo son esperados: prueban el rollback y los rechazos, no indican un fallo de la suite.
 
-## Límites
+## Límites de la prueba inicial (histórico)
 
-El recorrido público de Techsells se comprobó en Chrome. El usuario completó registro, acciones privadas y una compra con Stripe test: se contrastaron cuenta, sesión pagada, evento, entrega HTTP y datos locales. Después pasaron 27 comprobaciones con administrador/segundo comprador y sesiones reales de Clerk. Faltan la limpieza de los últimos fixtures y la publicación/verificación de los cambios en la demo. Esto no constituye una prueba de carga o una garantía de ausencia de todo fallo.
+El recorrido público de Techsells se comprobó en Chrome. El usuario completó registro, acciones privadas y una compra con Stripe test: se contrastaron cuenta, sesión pagada, evento, entrega HTTP y datos locales. Después pasaron 27 comprobaciones con administrador/segundo comprador y sesiones reales de Clerk. La limpieza de fixtures y la publicación/verificación se completaron después, según PREPARACION_DESPLIEGUE.md y DEPENDENCIAS.md. Esto no constituye una prueba de carga o una garantía de ausencia de todo fallo.
 
 Los secretos de webhook del túnel se configuraron en .env.local. Los pendientes y el procedimiento de publicación están en [ACTUALIZACION_LOCAL.md](ACTUALIZACION_LOCAL.md).
 

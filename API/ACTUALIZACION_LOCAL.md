@@ -2,7 +2,7 @@
 
 # Actualización local de APIGeneral
 
-**Estado actual:** actualización probada; migraciones alojadas aplicadas con autorización expresa y Vercel preparado. Pendiente publicar los commits y verificar los despliegues. Estado vigente en [PREPARACION_DESPLIEGUE.md](PREPARACION_DESPLIEGUE.md); las secciones siguientes conservan el historial de implementación.
+**Estado de publicación confirmado:** los commits están publicados y Vercel tiene el despliegue de producción listo. Las migraciones alojadas y la limpieza de fixtures se completaron en noviembre. La actualización de dependencias usa Node 26; consulta [DEPENDENCIAS.md](DEPENDENCIAS.md). El mantenimiento de disponibilidad se describe en [DISPONIBILIDAD_Y_RESPALDOS.md](DISPONIBILIDAD_Y_RESPALDOS.md). Las secciones siguientes conservan hitos históricos, incluidos pendientes que después se cerraron.
 
 **Alcance actualizado:** demo de portafolio completamente funcional con Clerk Development y Stripe test. Se retiraron los requisitos de otra aplicación Clerk y de infraestructura adicional. Pasaron 33 comprobaciones de roles reales; los últimos fixtures ya se limpiaron. El autor confirmó la recepción del pedido, comprobada también en PostgreSQL. Los webhooks compartidos copiaron perfiles de prueba a Supabase, corrigiendo las afirmaciones previas de que no había cambios de datos alojados.
 
@@ -54,7 +54,7 @@ Los preflight agregados dieron cero conflictos en favoritos duplicados, direccio
 
 Las FK originales destruían compras/artículos al borrar usuarios/productos. Se preparó RESTRICT y la baja de usuario pasa a anonimización.
 
-## Antes de publicar
+## Procedimiento histórico previo a la publicación (completado)
 
 1. Limpiar los últimos fixtures temporales y revisar los cambios finales.
 2. Configurar en Vercel la firma Clerk del endpoint publicado; la del túnel es diferente. Conservar Stripe test y la aplicación Clerk actual.

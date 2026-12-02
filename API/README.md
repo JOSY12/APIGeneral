@@ -10,7 +10,7 @@ Se mantiene la aplicación actual de Clerk y los proyectos actuales de Vercel. L
 
 ## Probar en local
 
-Requisitos: Node 26.13.1 LTS, npm 11.21.2 y Docker Desktop con motor Linux. Desde API:
+Requisitos: Node 26.13.1 LTS, npm 11.21.2 y Docker con motor Linux. Desde API:
 
 ```powershell
 npm ci --ignore-scripts
@@ -48,6 +48,18 @@ Para volver al servidor Node del host:
 docker compose --env-file .local/docker.env --profile api stop api
 npm run dev
 ```
+
+### Seleccionar las versiones en Windows
+
+En este PC ya están disponibles Node y npm portables en `.local`. Antes de ejecutar npm en una terminal nueva, desde `API`:
+
+```powershell
+. ./scripts/use-local-toolchain.ps1
+node --version
+npm --version
+```
+
+El script verifica Node contra `.nvmrc` y npm contra `packageManager`, y cambia el PATH solo de esa terminal. No modifica el Node global ni instala paquetes. En otro equipo puedes usar tu gestor de versiones o descargar Node desde su proveedor. Para preparar las mismas carpetas portables, extrae el ZIP oficial de Node 26.13.1 para Windows x64 en `.local/runtime/node-v26.13.1-win-x64` y ejecuta `npm install --prefix .local/tooling --no-save --ignore-scripts npm@11.21.2`. Verifica el SHA-256 del ZIP con el manifiesto oficial antes de ejecutarlo.
 
 ## Verificar
 
