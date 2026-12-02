@@ -12,6 +12,7 @@ import clerkwebhook from '../Sena/Routes/ClerkWebhook.js'
 import PagosStripe from '../Stripe.js'
 import { DBPostgres } from '../BDPostgres.js'
 import { dashboard } from './dashboard.js'
+import { createServiceMaintenance } from './service-maintenance.js'
 
 // Injectable providers are server-side construction options, never request-controlled flags.
 export function createApp({
@@ -53,6 +54,7 @@ export function createApp({
       res.set('Retry-After', '30').status(503).json({ error: 'Base de datos no disponible' })
     }
   })
+  app.get('/internal/services/check', createServiceMaintenance({ database: DBPostgres }))
   // Provider callbacks must see exactly the signed bytes, before all body parsers.
   app.use('/sena/stripe', express.raw({ type: 'application/json', limit: '256kb' }), stripewebhook)
   app.use('/sena/clerk', express.raw({ type: 'application/json', limit: '256kb' }), clerkwebhook)

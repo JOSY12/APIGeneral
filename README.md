@@ -21,6 +21,6 @@ La API utiliza http://localhost:3000. También puede ejecutarse completamente co
 
 En este PC hay un runtime portable dentro de `API/.local`. Desde `API`, ejecuta `. ./scripts/use-local-toolchain.ps1` antes de usar npm para seleccionar las versiones del proyecto en esa terminal.
 
-Vercel tiene configurada una comprobación diaria de `/ready`, que consulta PostgreSQL para generar actividad y comprobar disponibilidad. El cron se activa al desplegar en producción. Su alcance y los límites del plan gratuito están en [disponibilidad y respaldos](API/DISPONIBILIDAD_Y_RESPALDOS.md).
+Vercel tiene configurada una comprobación diaria de `/ready`, que consulta PostgreSQL para generar actividad y comprobar disponibilidad. Además, un cron privado semanal comprueba Stripe, Clerk, Cloudinary y los dos frontends. Los cron se activan al desplegar en producción. Su alcance y los límites del plan gratuito están en [disponibilidad y respaldos](API/DISPONIBILIDAD_Y_RESPALDOS.md).
 
 Los secretos van en archivos locales ignorados o en variables de Vercel. Las migraciones son explícitas y se prueban contra una base separada. No se ejecutan al arrancar el servidor.

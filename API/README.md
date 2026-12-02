@@ -2,7 +2,7 @@
 
 Versiones exactas y límites de reproducción: [DEPENDENCIAS.md](DEPENDENCIAS.md).
 
-La [portada pública](https://apigeneral.vercel.app) muestra el estado de la API y PostgreSQL por separado, las aplicaciones conectadas y 46 rutas con sus permisos. Consulta [disponibilidad y respaldos](DISPONIBILIDAD_Y_RESPALDOS.md) para la política de pausas de Supabase y la ubicación del respaldo completo privado en GitHub.
+La [portada pública](https://apigeneral.vercel.app) muestra el estado de la API y PostgreSQL por separado, las aplicaciones conectadas y 47 rutas con sus permisos. Consulta [disponibilidad y respaldos](DISPONIBILIDAD_Y_RESPALDOS.md) para la política de pausas de Supabase y la ubicación del respaldo completo privado en GitHub.
 
 Demo de portafolio con Express, Clerk, PostgreSQL y Stripe test. Conserva las rutas /sena y /fastcheckout.
 
@@ -139,3 +139,7 @@ Antes de publicar sigue [ACTUALIZACION_LOCAL.md](ACTUALIZACION_LOCAL.md). La int
 El workflow por s? solo no bloquea un despliegue autom?tico de Vercel. Configura los checks obligatorios y la protecci?n de la rama antes de usarlo como barrera de publicaci?n.
 
 Evidencias y l?mites de las pruebas: [VERIFICACION_LOCAL.md](VERIFICACION_LOCAL.md).
+
+## Mantenimiento de las integraciones
+
+PostgreSQL recibe una consulta mínima diaria. Vercel ejecuta además una revisión privada semanal de PostgreSQL, Stripe, Clerk, Cloudinary, Techsells y Fastcheckout. Las consultas son de lectura, con timeouts y resultados separados por servicio. El cron usa `CRON_SECRET` y la imagen pública existente definida en `CLOUDINARY_HEALTHCHECK_URL`. Consulta los horarios, operación manual y límites en [disponibilidad y respaldos](DISPONIBILIDAD_Y_RESPALDOS.md#revisión-semanal-de-las-integraciones). Los fallos se registran en Vercel; no hay notificaciones externas.

@@ -4,7 +4,7 @@ Actualizado el 2 de diciembre de 2026.
 
 ## Portada de APIGeneral
 
-La raíz `/` muestra un panel neobrutalista oscuro, adaptable a móvil. Incluye las integraciones Techsells/Fastcheckout, 46 rutas HTTP agrupadas y buscables, filtros de autorización y copia de rutas. `/api/routes` ofrece la misma referencia en JSON. Los archivos de presentación viven en `public/dashboard`; el catálogo descriptivo, en `src/route-catalog.js`. Al añadir o cambiar una ruta, actualiza también su descripción y autorización en ese catálogo.
+La raíz `/` muestra un panel neobrutalista oscuro, adaptable a móvil. Incluye las integraciones Techsells/Fastcheckout, 47 rutas HTTP agrupadas y buscables, filtros de autorización y copia de rutas. `/api/routes` ofrece la misma referencia en JSON. Los archivos de presentación viven en `public/dashboard`; el catálogo descriptivo, en `src/route-catalog.js`. Al añadir o cambiar una ruta, actualiza también su descripción y autorización en ese catálogo.
 
 Las rutas de cuentas usan Clerk; las de administración añaden comprobaciones de permisos en PostgreSQL. Los webhooks utilizan firmas de Clerk/Svix o Stripe, no sesiones de usuario. Fastcheckout conserva su compra anónima. Supabase Auth no se utiliza para iniciar sesión en estas aplicaciones.
 
@@ -41,9 +41,31 @@ Fuentes: [pausas de Supabase](https://supabase.com/docs/guides/platform/free-pro
 
 Al compartir PostgreSQL, Techsells y las operaciones de Fastcheckout que consultan esa base comparten también su disponibilidad. Para independencia total necesitarían bases separadas; trasladarlas a otra API con la misma base no elimina esa dependencia. Los archivos del frontend pueden seguir cargando mientras las operaciones que necesitan datos devuelven un error controlado.
 
+## Revisión semanal de las integraciones
+
+Además del cron diario de PostgreSQL, Vercel llama a `GET /internal/services/check` los lunes a las 14:37 UTC / 09:37 de Colombia (`37 14 * * 1`). En Hobby la ejecución tiene precisión de una hora. Ambos cron se ejecutan en producción sin depender de este PC. Es una comprobación de bajo consumo con seis servicios, no un servidor que permanezca ejecutándose continuamente.
+
+| Servicio                          | Comprobación                                                    | Efecto                                                                                                     |
+| --------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| PostgreSQL / Supabase             | `SELECT 1` diario y en la revisión semanal                      | Comprueba la conexión y genera actividad de lectura.                                                       |
+| Stripe                            | `GET /v1/balance` semanal con la clave ya utilizada por la API  | Comprueba acceso autenticado; descarta el saldo recibido. No crea Checkout, pagos ni reembolsos.           |
+| Clerk                             | `GET /v1/users/count` semanal                                   | Comprueba acceso autenticado sin descargar perfiles, crear usuarios ni abrir sesiones. Descarta el conteo. |
+| Cloudinary                        | `HEAD` semanal a una imagen existente de la cuenta de Techsells | Comprueba que la imagen sigue disponible. No sube archivos ni verifica permisos de subida.                 |
+| Techsells y Fastcheckout / Vercel | `HEAD /` semanal a los dos dominios publicados                  | Comprueba HTTP 200 y contenido HTML; no simula compras ni navegación autenticada.                          |
+
+La ruta semanal exige `Authorization: Bearer CRON_SECRET` y devuelve 401 ante un secreto incorrecto o ausente. Si el servidor no tiene el secreto configurado devuelve 503 sin consultar proveedores. El secreto se configura como variable de tipo Secret en Vercel, solo para producción; Vercel lo añade automáticamente al ejecutar el cron. La URL de Cloudinary se configura mediante `CLOUDINARY_HEALTHCHECK_URL` y solo acepta imágenes HTTPS de `res.cloudinary.com` sin credenciales ni parámetros.
+
+Los chequeos HTTP corren en paralelo, con un límite de ocho segundos por petición y sin seguir redirecciones. PostgreSQL conserva además los timeouts del pool. El fallo de un proveedor no evita comprobar los demás. La respuesta privada muestra `ok` por servicio, o un código genérico de error; responde 503 si alguno falla. El evento `service_maintenance` aparece en los logs de Vercel, como error cuando el estado es `degraded`. No se registran claves, saldos, conteos ni datos de usuarios.
+
+Para ejecutar una revisión manual, utiliza **Run** en Cron Jobs del proyecto de Vercel. Revisa después el evento `service_maintenance` y los estados individuales. El cron no tiene reintentos automáticos ni notificaciones externas. La retención de logs depende del plan; una revisión semanal no detecta de inmediato una caída entre ejecuciones.
+
+Supabase documenta pausas por poca actividad. Para Stripe, Clerk y Cloudinary estas peticiones comprueban disponibilidad y credenciales; no se consideran una garantía contra cierre de cuenta, revocación de claves o cambios de condiciones. No validan los webhooks, el login completo ni un pago real. El túnel ngrok es una herramienta local temporal y no forma parte del mantenimiento de producción.
+
+Referencias: [consulta de Stripe](https://docs.stripe.com/api/balance/balance_retrieve), [consulta de Clerk](https://clerk.com/docs/reference/backend/user/get-count) y [autenticación de Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs#securing-cron-jobs).
+
 ## Comprobaciones de este cambio
 
 - Formato y lint correctos; 5 pruebas unitarias y 25 de integración aprobadas.
 - Regresión específica: base inaccesible, portada/recursos/documentación y `/health` disponibles, `/ready` y rutas de datos con 503, sin divulgar datos de conexión.
-- Chrome local: estados reales, 46 rutas, filtros de firmas, búsqueda, resultado vacío, restablecimiento y vistas de escritorio/móvil sin desbordamiento ni excepciones JavaScript.
+- Chrome local: estados reales, 47 rutas, filtros de firmas, búsqueda, resultado vacío, restablecimiento y vistas de escritorio/móvil sin desbordamiento ni excepciones JavaScript.
 - Restauración y lectura remota de los respaldos privados comprobadas.

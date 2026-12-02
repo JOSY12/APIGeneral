@@ -9,6 +9,10 @@ const route = (method, path, group, auth, description, detail = '') => ({
 })
 
 export const authorizationTypes = {
+  cron: {
+    label: 'Cron Vercel',
+    description: 'Authorization: Bearer CRON_SECRET. Solo mantenimiento del servidor.'
+  },
   public: { label: 'Pública', description: 'No requiere iniciar sesión.' },
   clerk: {
     label: 'Clerk · usuario',
@@ -30,6 +34,14 @@ export const authorizationTypes = {
 
 export const routeCatalog = [
   route('GET', '/', 'Sistema', 'public', 'Panel de estado y documentación de APIGeneral.'),
+  route(
+    'GET',
+    '/internal/services/check',
+    'Sistema',
+    'cron',
+    'Revisión semanal de proveedores y frontends.',
+    'Solo lecturas; devuelve 503 si falla algún servicio. Requiere el secreto del cron.'
+  ),
   route(
     'GET',
     '/health',

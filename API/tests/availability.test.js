@@ -5,6 +5,7 @@ import request from 'supertest'
 test('a database outage preserves documentation and liveness while data routes return retryable 503', async () => {
   process.env.NODE_ENV = 'test'
   process.env.STRIPE_SECRET_KEY = 'sk_test_offline'
+  process.env.CRON_SECRET = 'offline_cron_fixture'
   const { createApp } = await import('../src/app.js')
   const { DBPostgres } = await import('../BDPostgres.js')
   const originalQuery = DBPostgres.query
@@ -30,6 +31,7 @@ test('a database outage preserves documentation and liveness while data routes r
       .expect('Content-Type', /javascript/)
     await request(app).get('/api/routes').expect(200)
     await request(app).get('/health').expect(200, { status: 'ok' })
+    await request(app).get('/internal/services/check').expect(401)
     assert.equal(queries, 0)
     await request(app).get('/ready').expect(503).expect('Retry-After', '30')
     for (const path of ['/sena/pu/productos', '/sena/u/perfil']) {

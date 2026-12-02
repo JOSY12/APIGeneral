@@ -4,6 +4,10 @@
     {
       "path": "/ready",
       "schedule": "17 13 * * *"
+    },
+    {
+      "path": "/internal/services/check",
+      "schedule": "37 14 * * 1"
     }
   ],
   "builds": [
