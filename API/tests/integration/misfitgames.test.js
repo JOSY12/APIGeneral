@@ -92,6 +92,12 @@ const provider = {
         throw Object.assign(new Error('missing identity'), { status: 404 })
       return users.get(userId)
     },
+    updateUser: async (userId, changes) => {
+      assert.deepEqual(changes, { deleteSelfEnabled: false })
+      const user = users.get(userId)
+      user.deleteSelfEnabled = false
+      return user
+    },
     deleteUser: async (userId) => {
       if (deleteFails) throw Object.assign(new Error('sensitive deletion failure'), { status: 503 })
       if (removed.has(userId)) throw Object.assign(new Error('already removed'), { status: 404 })
@@ -189,6 +195,7 @@ beforeEach(async () => {
         ],
         imageUrl: 'https://images.example.invalid/avatar.png',
         banned: false,
+        deleteSelfEnabled: true,
         locked: false
       }
     ])
@@ -701,5 +708,30 @@ test('general limits are hashed and shared, with Retry-After on excess', async (
     !(await pool.query('SELECT bucket FROM misfitgames.request_limits')).rows.some((row) =>
       row.bucket.includes(id('A'))
     )
+  )
+})
+
+test('sync disables identity-only deletion before storing an account', async () => {
+  assert.equal(users.get(id('A')).deleteSelfEnabled, true)
+  await sync()
+  assert.equal(users.get(id('A')).deleteSelfEnabled, false)
+  const failingProvider = {
+    ...provider,
+    users: {
+      ...provider.users,
+      updateUser: async () => {
+        throw new Error('provider unavailable')
+      }
+    }
+  }
+  const protectedApp = makeApp({ provider: failingProvider })
+  await as('post', '/account/sync', 'B', token('B'), protectedApp).send({}).expect(503)
+  assert.equal(
+    (
+      await pool.query('SELECT count(*)::int AS count FROM misfitgames.accounts WHERE id=$1', [
+        id('B')
+      ])
+    ).rows[0].count,
+    0
   )
 })

@@ -9,6 +9,7 @@ const settings = {
   CRON_SECRET: secret,
   STRIPE_SECRET_KEY: 'sk_test_offline',
   CLERK_SECRET_KEY: 'sk_test_clerk_offline',
+  MISFIT_CLERK_SECRET_KEY: 'sk_test_misfit_offline',
   CLOUDINARY_HEALTHCHECK_URL: 'https://res.cloudinary.com/fixture/image/upload/v1/existing.webp'
 }
 
@@ -83,19 +84,25 @@ test('weekly checks only read providers and public resources without returning p
     'clerk',
     'cloudinary',
     'fastcheckout',
+    'misfit_clerk',
+    'misfitgames',
     'postgres',
     'stripe',
     'techsells'
   ])
   assert.ok(Object.values(body.services).every((service) => service.status === 'ok'))
   assert.equal(queryCount(), 1)
-  assert.equal(calls.length, 5)
+  assert.equal(calls.length, 7)
   for (const { url, options } of calls) {
     assert.ok(['GET', 'HEAD'].includes(options.method))
     if (url.includes('api.stripe.com')) {
       assert.equal(options.headers.Authorization, 'Bearer ' + settings.STRIPE_SECRET_KEY)
     } else if (url.includes('api.clerk.com')) {
-      assert.equal(options.headers.Authorization, 'Bearer ' + settings.CLERK_SECRET_KEY)
+      assert.ok(
+        [settings.CLERK_SECRET_KEY, settings.MISFIT_CLERK_SECRET_KEY].some(
+          (key) => options.headers.Authorization === 'Bearer ' + key
+        )
+      )
     } else {
       assert.equal(options.headers, undefined)
       assert.equal(options.method, 'HEAD')
@@ -122,7 +129,7 @@ test('provider rejection and database outage do not prevent checks of other serv
   assert.deepEqual(body.services.stripe, { status: 'error', code: 'HTTP_401' })
   assert.equal(body.services.clerk.status, 'ok')
   assert.equal(body.services.fastcheckout.status, 'ok')
-  assert.equal(calls.length, 5)
+  assert.equal(calls.length, 7)
   assert.doesNotMatch(JSON.stringify({ body, logs }), /private|sensitive|secret@/)
 })
 
@@ -152,11 +159,29 @@ test('missing or invalid provider configuration is visible and cannot redirect c
   const { body } = await invalid.run().expect(503)
   assert.deepEqual(body.services.stripe, { status: 'error', code: 'NOT_CONFIGURED' })
   assert.deepEqual(body.services.cloudinary, { status: 'error', code: 'INVALID_CONFIGURATION' })
-  assert.equal(invalid.calls.length, 3)
+  assert.equal(invalid.calls.length, 5)
   const badBody = fixture({
     fail: async (url) =>
       url.includes('api.stripe.com') ? Response.json({ object: 'unrelated' }) : undefined
   })
   const response = await badBody.run().expect(503)
   assert.equal(response.body.services.stripe.code, 'INVALID_RESPONSE')
+})
+
+test('Misfit Clerk credentials are checked separately and never reused from SENA', async () => {
+  const { calls, run } = fixture({
+    fail: (url, options) =>
+      options.headers?.Authorization === 'Bearer ' + settings.MISFIT_CLERK_SECRET_KEY
+        ? new Response(null, { status: 401 })
+        : undefined
+  })
+  const { body } = await run().expect(503)
+  assert.deepEqual(body.services.misfit_clerk, { status: 'error', code: 'HTTP_401' })
+  assert.equal(body.services.clerk.status, 'ok')
+  assert.equal(body.services.misfitgames.status, 'ok')
+  assert.equal(calls.filter(({ url }) => url.includes('api.clerk.com')).length, 2)
+  const reused = fixture({
+    config: { ...settings, MISFIT_CLERK_SECRET_KEY: settings.CLERK_SECRET_KEY }
+  })
+  assert.equal((await reused.run()).body.services.misfit_clerk.code, 'INVALID_CONFIGURATION')
 })

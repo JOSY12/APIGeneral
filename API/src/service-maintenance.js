@@ -2,7 +2,8 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 
 const frontendTargets = {
   techsells: 'https://proyecto-techsells.vercel.app/',
-  fastcheckout: 'https://fast-checkout.vercel.app/'
+  fastcheckout: 'https://fast-checkout.vercel.app/',
+  misfitgames: 'https://misfitgames.vercel.app/'
 }
 const fingerprint = (value) => createHash('sha256').update(value).digest()
 
@@ -87,6 +88,15 @@ export function createServiceMaintenance({
         if (!settings.CLERK_SECRET_KEY) throw failure('NOT_CONFIGURED')
         await inspect('https://api.clerk.com/v1/users/count', {
           headers: { Authorization: 'Bearer ' + settings.CLERK_SECRET_KEY },
+          type: 'clerk'
+        })
+      }),
+      check('misfit_clerk', async () => {
+        if (!settings.MISFIT_CLERK_SECRET_KEY) throw failure('NOT_CONFIGURED')
+        if (settings.MISFIT_CLERK_SECRET_KEY === settings.CLERK_SECRET_KEY)
+          throw failure('INVALID_CONFIGURATION')
+        await inspect('https://api.clerk.com/v1/users/count', {
+          headers: { Authorization: 'Bearer ' + settings.MISFIT_CLERK_SECRET_KEY },
           type: 'clerk'
         })
       }),

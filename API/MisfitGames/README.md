@@ -17,7 +17,7 @@ Todo el código del estudio está en esta carpeta, al mismo nivel que Sena y Fas
 
 La migración está en [supabase/migrations](../supabase/migrations/20261203012005_misfitgames_accounts.sql) para utilizar el runner existente y sus checksums. Las pruebas están en [tests/integration](../tests/integration/misfitgames.test.js) para que las ejecute el CI actual. [Preflight](../database/misfitgames.preflight.sql) y [reversión](../database/misfitgames.rollback.sql) se conservan junto a las herramientas SQL compartidas.
 
-El módulo está implementado para pruebas locales. **Las cuentas públicas permanecen desactivadas.** Publicar código no prepara automáticamente Clerk, el esquema alojado ni la privacidad de las cuentas. La migración solo se ejecuta explícitamente en las bases locales dedicadas; no hay DDL en el arranque, build ni despliegue.
+El módulo usa una aplicación Clerk dedicada de desarrollo y un esquema PostgreSQL privado. Las capacidades se habilitan explícitamente mediante sus variables; los valores de la plantilla siguen desactivados por defecto. No hay DDL en el arranque, build ni despliegue. El esquema alojado ya se aplicó de forma explícita y se verificaron sus seis tablas, propietario y RLS.
 
 ## Autenticación y capacidades
 
@@ -76,7 +76,7 @@ Esta marca técnica de baja no sustituye una política de conservación aprobada
 6. Habilitar solo capacidades listas y volver a desplegar. El correo continúa falso.
 7. En el frontend, configurar la clave pública propia, URL y VITE_MISFIT_API_ENABLED=true únicamente después de lo anterior. Compilar y verificar español/inglés. Esta entrega no modifica la web ni sus políticas.
 
-La aplicación Clerk ya fue seleccionada por el propietario. Las claves de desarrollo se recuperaron mediante el CLI autenticado en esa cuenta. Las cuentas públicas, la migración alojada y la activación siguen pendientes de verificar todos los requisitos del handoff.
+La aplicación Clerk fue seleccionada por el propietario y las claves se recuperaron mediante el CLI autenticado. La política propia de las cuentas se encuentra en /es/privacidad y /en/privacy del sitio. El alta pide autorización antes del formulario y conserva la versión declarada en Clerk. El flujo de verificación usa el router del sitio y mantiene esa autorización durante las recargas de la misma pestaña.
 
 Las pruebas automatizadas cubren aislamiento entre apps/usuarios, JWT, correo, validación, preferencias, consentimiento, cursores, soporte, exportación, bajas con fallos intermedios y RLS. Las suites existentes de SENA/Fastcheckout, disponibilidad y mantenimiento también deben pasar. Estas pruebas no sustituyen el recorrido con Clerk dedicado real antes de activar cuentas públicas.
 
@@ -88,6 +88,14 @@ El CLI estándar escribe nombres `CLERK_*`: descargar a un archivo privado expl�
 
 Las claves de desarrollo se recuperaron para la aplicación seleccionada. El propietario decidió usar esa instancia; no se creó un entorno Clerk de producción. La API local conserva sus claves en `.local/misfitgames/backend.development.env` (ruta relativa a `APIGeneral/API`); iniciarla desde esa carpeta con `node --env-file=.local/misfitgames/backend.development.env index.js`. El frontend conserva solo su configuración pública en `MisfitGames/.env.local`.
 
-Las copias recuperables corresponden a `configuration/misfitgames/` en el repositorio privado de respaldos. `.clerk/` y la sesión OAuth del CLI se excluyen del respaldo. Las banderas de cuentas continúan desactivadas hasta verificar los requisitos pendientes del handoff.
+Las copias recuperables corresponden a `configuration/misfitgames/` en el repositorio privado de respaldos. `.clerk/` y la sesión OAuth del CLI se excluyen del respaldo. Las banderas de cuentas se gestionan explícitamente en Vercel. El correo de notificaciones permanece desactivado.
 
 La misma instancia Clerk de desarrollo está configurada en los proyectos Vercel de APIGeneral y MisfitGames. El secreto se guarda como Secret únicamente en el backend; la web recibe solo la clave pública. Las variables existentes de SENA permanecen separadas. Las claves de MisfitGames se reemplazaron durante la configuración y se verificó que la anterior ya no autoriza peticiones.
+
+## Operación alojada y mantenimiento
+
+El esquema se aplicó en el proyecto Supabase slarrarqmrctpdctgljs después de exportar una copia de su estructura, sin datos de usuarios. La versión alojada asignada por Supabase es 20261203034015; el archivo fuente local conserva 20261203012005. [La correspondencia](../database/misfitgames.hosted-migration.json) conserva el hash del archivo. Se mantienen ambos historiales: no volver a ejecutar el DDL alojado ni utilizar db push sin conciliar antes esa correspondencia. El runner local sigue rechazando bases remotas.
+
+La revisión semanal existente /internal/services/check añade misfit_clerk y misfitgames. Consulta el conteo de usuarios con la clave dedicada, descarta el resultado y comprueba la portada. El horario semanal y el SELECT 1 diario de Supabase se conservan. Esto verifica actividad y disponibilidad; no garantiza que un proveedor no pueda suspender el servicio por otras causas.
+
+El sync deshabilita la eliminación directa de identidad desde el Frontend API de Clerk. La baja del sitio usa exclusivamente DELETE /misfitgames/me para limpiar identidad y datos conjuntamente; la sección genérica de eliminación de Clerk se oculta en la pantalla de seguridad.

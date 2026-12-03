@@ -1,0 +1,14 @@
+{
+  "projectId": "slarrarqmrctpdctgljs",
+  "schema": "misfitgames",
+  "sourceMigration": "20261203012005_misfitgames_accounts.sql",
+  "hostedMigrationVersion": "20261203034015",
+  "hostedMigrationName": "misfitgames_accounts",
+  "sourceSha256": "e51d2eb025ef277dc8956f03fc7cd6275068e5bd0742f2bce6f87b5fe63fd5f8",
+  "appliedVia": "Supabase apply_migration",
+  "verifiedTables": 6,
+  "rlsEnabled": true,
+  "browserRolesGranted": false,
+  "note": "The hosted version was assigned by Supabase. Preserve both migration histories; do not rerun this DDL on the hosted project. The local guarded runner remains local-only.",
+  "hashNormalization": "UTF-8 SQL with LF line endings"
+}

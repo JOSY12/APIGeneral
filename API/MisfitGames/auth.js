@@ -88,6 +88,14 @@ export function createMisfitAuth(config, { provider, verify = verifyToken } = {}
     if (!email || email.verification?.status !== 'verified') {
       throw new MisfitError(403, 'EMAIL_NOT_VERIFIED', 'Verifica tu correo principal en Clerk.')
     }
+    // All website deletions must clean both Clerk and the application's own data.
+    if (user.deleteSelfEnabled) {
+      try {
+        await client.users.updateUser(id, { deleteSelfEnabled: false })
+      } catch {
+        throw providerUnavailable()
+      }
+    }
     const name = (user.username || [user.firstName, user.lastName].filter(Boolean).join(' '))
       .replace(/[<>\u0000-\u001f]/g, '')
       .trim()

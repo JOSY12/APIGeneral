@@ -43,15 +43,16 @@ Al compartir PostgreSQL, Techsells y las operaciones de Fastcheckout que consult
 
 ## Revisión semanal de las integraciones
 
-Además del cron diario de PostgreSQL, Vercel llama a `GET /internal/services/check` los lunes a las 14:37 UTC / 09:37 de Colombia (`37 14 * * 1`). En Hobby la ejecución tiene precisión de una hora. Ambos cron se ejecutan en producción sin depender de este PC. Es una comprobación de bajo consumo con seis servicios, no un servidor que permanezca ejecutándose continuamente.
+Además del cron diario de PostgreSQL, Vercel llama a `GET /internal/services/check` los lunes a las 14:37 UTC / 09:37 de Colombia (`37 14 * * 1`). En Hobby la ejecución tiene precisión de una hora. Ambos cron se ejecutan en producción sin depender de este PC. Es una comprobación de bajo consumo con ocho servicios, no un servidor que permanezca ejecutándose continuamente.
 
-| Servicio                          | Comprobación                                                    | Efecto                                                                                                     |
-| --------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| PostgreSQL / Supabase             | `SELECT 1` diario y en la revisión semanal                      | Comprueba la conexión y genera actividad de lectura.                                                       |
-| Stripe                            | `GET /v1/balance` semanal con la clave ya utilizada por la API  | Comprueba acceso autenticado; descarta el saldo recibido. No crea Checkout, pagos ni reembolsos.           |
-| Clerk                             | `GET /v1/users/count` semanal                                   | Comprueba acceso autenticado sin descargar perfiles, crear usuarios ni abrir sesiones. Descarta el conteo. |
-| Cloudinary                        | `HEAD` semanal a una imagen existente de la cuenta de Techsells | Comprueba que la imagen sigue disponible. No sube archivos ni verifica permisos de subida.                 |
-| Techsells y Fastcheckout / Vercel | `HEAD /` semanal a los dos dominios publicados                  | Comprueba HTTP 200 y contenido HTML; no simula compras ni navegación autenticada.                          |
+| Servicio                                       | Comprobación                                                    | Efecto                                                                                                                     |
+| ---------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| PostgreSQL / Supabase                          | `SELECT 1` diario y en la revisión semanal                      | Comprueba la conexión y genera actividad de lectura.                                                                       |
+| Stripe                                         | `GET /v1/balance` semanal con la clave ya utilizada por la API  | Comprueba acceso autenticado; descarta el saldo recibido. No crea Checkout, pagos ni reembolsos.                           |
+| Clerk de SENA                                  | `GET /v1/users/count` semanal                                   | Comprueba acceso autenticado sin descargar perfiles, crear usuarios ni abrir sesiones. Descarta el conteo.                 |
+| Clerk de MisfitGames                           | `GET /v1/users/count` semanal con `MISFIT_CLERK_SECRET_KEY`     | Comprueba la aplicación dedicada de desarrollo; no crea usuarios, sesiones ni envíos. Rechaza reutilizar la clave de SENA. |
+| Cloudinary                                     | `HEAD` semanal a una imagen existente de la cuenta de Techsells | Comprueba que la imagen sigue disponible. No sube archivos ni verifica permisos de subida.                                 |
+| Techsells, Fastcheckout y MisfitGames / Vercel | `HEAD /` semanal a los tres dominios publicados                 | Comprueba HTTP 200 y contenido HTML; no simula compras ni navegación autenticada.                                          |
 
 La ruta semanal exige `Authorization: Bearer CRON_SECRET` y devuelve 401 ante un secreto incorrecto o ausente. Si el servidor no tiene el secreto configurado devuelve 503 sin consultar proveedores. El secreto se configura como variable de tipo Secret en Vercel, solo para producción; Vercel lo añade automáticamente al ejecutar el cron. La URL de Cloudinary se configura mediante `CLOUDINARY_HEALTHCHECK_URL` y solo acepta imágenes HTTPS de `res.cloudinary.com` sin credenciales ni parámetros.
 
@@ -72,4 +73,4 @@ Referencias: [consulta de Stripe](https://docs.stripe.com/api/balance/balance_re
 
 ## MisfitGames
 
-El catálogo incluye MisfitGames, con capacidades desactivadas por defecto. Reutiliza el pool PostgreSQL del servidor y añade su esquema privado; la consulta diaria sigue comprobando esa misma conexión. No se añaden avisos periódicos ni cambios en los cron. Su autenticación exige una aplicación Clerk dedicada y se habilita siguiendo [su guía](MisfitGames/README.md).
+El catálogo incluye MisfitGames, con capacidades desactivadas por defecto. Reutiliza el pool PostgreSQL del servidor y añade su esquema privado; la consulta diaria sigue comprobando esa misma conexión. La comprobación semanal existente incluye su aplicación Clerk dedicada y su portada. Los horarios de los cron se conservan. Su autenticación exige una aplicación Clerk dedicada y se habilita siguiendo [su guía](MisfitGames/README.md).
