@@ -21,7 +21,7 @@ El módulo está implementado para pruebas locales. **Las cuentas públicas perm
 
 ## Autenticación y capacidades
 
-Crear una aplicación Clerk exclusiva de MisfitGames. No reutilizar claves de Techsells ni enviar sus eventos al webhook de SENA. Las variables vacías y banderas están en .env.example:
+Usar la aplicación Clerk exclusiva de MisfitGames seleccionada por el propietario: app_3Mwdolnf7PdtyIpecRDwASOTMD1. No crear otra aplicación ni ejecutar init en la API compartida. No reutilizar claves de Techsells ni enviar sus eventos al webhook de SENA. Las variables vacías y banderas están en .env.example:
 
 - MISFIT_CLERK_PUBLISHABLE_KEY y MISFIT_CLERK_SECRET_KEY: aplicación dedicada y mismo entorno.
 - MISFIT_ACCOUNTS_ENABLED, MISFIT_NOTIFICATIONS_ENABLED y MISFIT_SUPPORT_ENABLED: false por defecto; habilitación explícita después de verificar los requisitos.
@@ -76,6 +76,18 @@ Esta marca técnica de baja no sustituye una política de conservación aprobada
 6. Habilitar solo capacidades listas y volver a desplegar. El correo continúa falso.
 7. En el frontend, configurar la clave pública propia, URL y VITE_MISFIT_API_ENABLED=true únicamente después de lo anterior. Compilar y verificar español/inglés. Esta entrega no modifica la web ni sus políticas.
 
-En esta sesión no hay un conector Clerk autenticado que permita crear su aplicación. No se ha usado la aplicación existente como sustituto. Las cuentas, la migración alojada y la activación quedan pendientes de esa preparación.
+La aplicación Clerk ya fue seleccionada por el propietario. Las claves de desarrollo se recuperaron mediante el CLI autenticado en esa cuenta. Las cuentas públicas, la migración alojada y la activación siguen pendientes de verificar todos los requisitos del handoff.
 
 Las pruebas automatizadas cubren aislamiento entre apps/usuarios, JWT, correo, validación, preferencias, consentimiento, cursores, soporte, exportación, bajas con fallos intermedios y RLS. Las suites existentes de SENA/Fastcheckout, disponibilidad y mantenimiento también deben pasar. Estas pruebas no sustituyen el recorrido con Clerk dedicado real antes de activar cuentas públicas.
+
+## Protección de las credenciales
+
+Los archivos de entorno y `.clerk/` están ignorados por Git. El código público contiene solo la plantilla de nombres; las claves recuperables se conservan en el repositorio privado `JOSY12/APIGeneral-backups`, con entorno, destino y hashes en su manifiesto. El respaldo es manual y se actualiza al rotar las claves.
+
+El CLI estándar escribe nombres `CLERK_*`: descargar a un archivo privado explícito y trasladar únicamente las claves de MisfitGames a `MISFIT_CLERK_*`. No ejecutar una descarga que reemplace `.env` o `.env.local` completos de APIGeneral. En el frontend publicar exclusivamente `VITE_CLERK_PUBLISHABLE_KEY`; nunca enviar el secreto al navegador. No respaldar sesiones de cuenta o archivos de reclamación del CLI.
+
+Las claves de desarrollo se recuperaron para la aplicación seleccionada. El propietario decidió usar esa instancia; no se creó un entorno Clerk de producción. La API local conserva sus claves en `.local/misfitgames/backend.development.env` (ruta relativa a `APIGeneral/API`); iniciarla desde esa carpeta con `node --env-file=.local/misfitgames/backend.development.env index.js`. El frontend conserva solo su configuración pública en `MisfitGames/.env.local`.
+
+Las copias recuperables corresponden a `configuration/misfitgames/` en el repositorio privado de respaldos. `.clerk/` y la sesión OAuth del CLI se excluyen del respaldo. Las banderas de cuentas continúan desactivadas hasta verificar los requisitos pendientes del handoff.
+
+La misma instancia Clerk de desarrollo está configurada en los proyectos Vercel de APIGeneral y MisfitGames. El secreto se guarda como Secret únicamente en el backend; la web recibe solo la clave pública. Las variables existentes de SENA permanecen separadas. Las claves de MisfitGames se reemplazaron durante la configuración y se verificó que la anterior ya no autoriza peticiones.

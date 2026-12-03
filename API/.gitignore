@@ -9,3 +9,5 @@ node_modules/
 .local/
 *.log
 supabase/.temp/
+# Local Clerk links and claim files must stay private.
+.clerk/
