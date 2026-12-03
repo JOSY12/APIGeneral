@@ -4,7 +4,7 @@ Actualizado el 2 de diciembre de 2026.
 
 ## Portada de APIGeneral
 
-La raíz `/` muestra un panel neobrutalista oscuro, adaptable a móvil. Incluye las integraciones Techsells/Fastcheckout, 47 rutas HTTP agrupadas y buscables, filtros de autorización y copia de rutas. `/api/routes` ofrece la misma referencia en JSON. Los archivos de presentación viven en `public/dashboard`; el catálogo descriptivo, en `src/route-catalog.js`. Al añadir o cambiar una ruta, actualiza también su descripción y autorización en ese catálogo.
+La raíz `/` muestra un panel neobrutalista oscuro, adaptable a móvil. Incluye las integraciones Techsells/Fastcheckout, 60 rutas HTTP agrupadas y buscables, filtros de autorización y copia de rutas. `/api/routes` ofrece la misma referencia en JSON. Los archivos de presentación viven en `public/dashboard`; el catálogo descriptivo, en `src/route-catalog.js`. Al añadir o cambiar una ruta, actualiza también su descripción y autorización en ese catálogo.
 
 Las rutas de cuentas usan Clerk; las de administración añaden comprobaciones de permisos en PostgreSQL. Los webhooks utilizan firmas de Clerk/Svix o Stripe, no sesiones de usuario. Fastcheckout conserva su compra anónima. Supabase Auth no se utiliza para iniciar sesión en estas aplicaciones.
 
@@ -69,3 +69,7 @@ Referencias: [consulta de Stripe](https://docs.stripe.com/api/balance/balance_re
 - Regresión específica: base inaccesible, portada/recursos/documentación y `/health` disponibles, `/ready` y rutas de datos con 503, sin divulgar datos de conexión.
 - Chrome local: estados reales, 47 rutas, filtros de firmas, búsqueda, resultado vacío, restablecimiento y vistas de escritorio/móvil sin desbordamiento ni excepciones JavaScript.
 - Restauración y lectura remota de los respaldos privados comprobadas.
+
+## MisfitGames
+
+El catálogo incluye MisfitGames, con capacidades desactivadas por defecto. Reutiliza el pool PostgreSQL del servidor y añade su esquema privado; la consulta diaria sigue comprobando esa misma conexión. No se añaden avisos periódicos ni cambios en los cron. Su autenticación exige una aplicación Clerk dedicada y se habilita siguiendo [su guía](MisfitGames/README.md).

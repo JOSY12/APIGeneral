@@ -59,3 +59,7 @@ npm run db:export
 ```
 
 La exportación usa URL_BASEDEDATOS_POSTGRES o DATABASE_EXPORT_URL, proporciona credenciales mediante un archivo temporal privado, fuerza transacciones de lectura y lo elimina al terminar. Renueva los archivos del snapshot: revisa el diff y su correspondencia con las migraciones antes de versionarlos.
+
+## Esquema MisfitGames
+
+La migración 20261203012005_misfitgames_accounts.sql añade el esquema privado del estudio sin alterar SENA. Las bases locales lo reciben mediante el runner protegido; la migración alojada requiere revisión y autorización separadas. [La guía del módulo](../MisfitGames/README.md) detalla RLS, rol servidor, bajas y activación. Los SQL misfitgames.preflight.sql y misfitgames.rollback.sql permiten revisar el destino y una reversión que se niega a borrar un esquema con datos.

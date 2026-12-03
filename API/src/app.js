@@ -13,6 +13,11 @@ import PagosStripe from '../Stripe.js'
 import { DBPostgres } from '../BDPostgres.js'
 import { dashboard } from './dashboard.js'
 import { createServiceMaintenance } from './service-maintenance.js'
+import { createMisfitRouter } from '../MisfitGames/router.js'
+import { readMisfitConfig } from '../MisfitGames/config.js'
+import { misfitErrorHandler } from '../MisfitGames/errors.js'
+
+const isMisfitRequest = (req) => req.path === '/misfitgames' || req.path.startsWith('/misfitgames/')
 
 // Injectable providers are server-side construction options, never request-controlled flags.
 export function createApp({
@@ -20,9 +25,11 @@ export function createApp({
   readAuth = getAuth,
   stripe = PagosStripe,
   clerk = clerkClient,
-  clerkVerifier
+  clerkVerifier,
+  misfit = {}
 } = {}) {
   const app = express()
+  const misfitConfig = misfit.config || readMisfitConfig()
   app.disable('x-powered-by')
   app.use(helmet())
   app.use((req, res, next) => {
@@ -59,12 +66,24 @@ export function createApp({
   app.use('/sena/stripe', express.raw({ type: 'application/json', limit: '256kb' }), stripewebhook)
   app.use('/sena/clerk', express.raw({ type: 'application/json', limit: '256kb' }), clerkwebhook)
   app.use(
-    cors({
-      credentials: true,
-      origin(origin, callback) {
-        if (!origin || env.origins.includes(origin)) return callback(null, true)
-        callback(new HttpError(403, 'Origen no permitido', 'CORS_ORIGIN_DENIED'))
-      }
+    cors((req, callback) =>
+      callback(null, {
+        credentials: true,
+        origin(origin, done) {
+          const origins = isMisfitRequest(req) ? misfitConfig.origins : env.origins
+          if (!origin || origins.includes(origin)) return done(null, true)
+          done(new HttpError(403, 'Origen no permitido', 'CORS_ORIGIN_DENIED'))
+        }
+      })
+    )
+  )
+  app.use(
+    '/misfitgames',
+    express.json({ limit: '32kb' }),
+    createMisfitRouter({
+      pool: DBPostgres,
+      ...misfit,
+      config: misfitConfig
     })
   )
   app.use(express.urlencoded({ extended: false, limit: '256kb' }))
@@ -80,6 +99,10 @@ export function createApp({
   })
   app.use('/sena', senaindex)
   app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }))
-  app.use(errorHandler)
+  app.use((error, req, res, next) =>
+    isMisfitRequest(req)
+      ? misfitErrorHandler(error, req, res, next)
+      : errorHandler(error, req, res, next)
+  )
   return app
 }

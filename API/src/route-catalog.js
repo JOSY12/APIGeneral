@@ -9,6 +9,11 @@ const route = (method, path, group, auth, description, detail = '') => ({
 })
 
 export const authorizationTypes = {
+  misfit: {
+    label: 'Clerk · MisfitGames',
+    description:
+      'Sesión de la aplicación Clerk dedicada, membresía propia y capacidades habilitadas.'
+  },
   cron: {
     label: 'Cron Vercel',
     description: 'Authorization: Bearer CRON_SECRET. Solo mantenimiento del servidor.'
@@ -33,6 +38,91 @@ export const authorizationTypes = {
 }
 
 export const routeCatalog = [
+  route(
+    'GET',
+    '/misfitgames/public/config',
+    'MisfitGames',
+    'public',
+    'Capacidades disponibles de MisfitGames.'
+  ),
+  route(
+    'POST',
+    '/misfitgames/account/sync',
+    'MisfitGames',
+    'misfit',
+    'Sincroniza la membresía desde Clerk dedicado.'
+  ),
+  route('GET', '/misfitgames/me', 'MisfitGames', 'misfit', 'Perfil propio de MisfitGames.'),
+  route(
+    'PATCH',
+    '/misfitgames/me',
+    'MisfitGames',
+    'misfit',
+    'Actualiza únicamente el nombre público propio.'
+  ),
+  route(
+    'DELETE',
+    '/misfitgames/me',
+    'MisfitGames',
+    'misfit',
+    'Elimina la cuenta propia; exige confirmación y autenticación reciente.'
+  ),
+  route(
+    'GET',
+    '/misfitgames/me/preferences',
+    'MisfitGames',
+    'misfit',
+    'Preferencias propias del estudio.'
+  ),
+  route(
+    'PUT',
+    '/misfitgames/me/preferences',
+    'MisfitGames',
+    'misfit',
+    'Guarda preferencias completas; correo no disponible responde 409.'
+  ),
+  route(
+    'GET',
+    '/misfitgames/me/notifications',
+    'MisfitGames',
+    'misfit',
+    'Avisos propios con cursor y conteo de no leídos.'
+  ),
+  route(
+    'PATCH',
+    '/misfitgames/me/notifications/:id',
+    'MisfitGames',
+    'misfit',
+    'Marca un aviso propio como leído.'
+  ),
+  route(
+    'POST',
+    '/misfitgames/me/notifications/read-all',
+    'MisfitGames',
+    'misfit',
+    'Marca todos los avisos propios como leídos.'
+  ),
+  route(
+    'GET',
+    '/misfitgames/me/support',
+    'MisfitGames',
+    'misfit',
+    'Historial propio de soporte con cursor.'
+  ),
+  route(
+    'POST',
+    '/misfitgames/me/support',
+    'MisfitGames',
+    'misfit',
+    'Persiste un ticket propio con límites e idempotencia.'
+  ),
+  route(
+    'GET',
+    '/misfitgames/me/export',
+    'MisfitGames',
+    'misfit',
+    'Descarga exclusivamente los datos propios de MisfitGames.'
+  ),
   route('GET', '/', 'Sistema', 'public', 'Panel de estado y documentación de APIGeneral.'),
   route(
     'GET',

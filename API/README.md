@@ -2,7 +2,7 @@
 
 Versiones exactas y límites de reproducción: [DEPENDENCIAS.md](DEPENDENCIAS.md).
 
-La [portada pública](https://apigeneral.vercel.app) muestra el estado de la API y PostgreSQL por separado, las aplicaciones conectadas y 47 rutas con sus permisos. Consulta [disponibilidad y respaldos](DISPONIBILIDAD_Y_RESPALDOS.md) para la política de pausas de Supabase y la ubicación del respaldo completo privado en GitHub.
+La [portada pública](https://apigeneral.vercel.app) muestra el estado de la API y PostgreSQL por separado, las aplicaciones conectadas y 60 rutas con sus permisos. Consulta [disponibilidad y respaldos](DISPONIBILIDAD_Y_RESPALDOS.md) para la política de pausas de Supabase y la ubicación del respaldo completo privado en GitHub.
 
 Demo de portafolio con Express, Clerk, PostgreSQL y Stripe test. Conserva las rutas /sena y /fastcheckout.
 
@@ -143,3 +143,7 @@ Evidencias y l?mites de las pruebas: [VERIFICACION_LOCAL.md](VERIFICACION_LOCAL.
 ## Mantenimiento de las integraciones
 
 PostgreSQL recibe una consulta mínima diaria. Vercel ejecuta además una revisión privada semanal de PostgreSQL, Stripe, Clerk, Cloudinary, Techsells y Fastcheckout. Las consultas son de lectura, con timeouts y resultados separados por servicio. El cron usa `CRON_SECRET` y la imagen pública existente definida en `CLOUDINARY_HEALTHCHECK_URL`. Consulta los horarios, operación manual y límites en [disponibilidad y respaldos](DISPONIBILIDAD_Y_RESPALDOS.md#revisión-semanal-de-las-integraciones). Los fallos se registran en Vercel; no hay notificaciones externas.
+
+## MisfitGames
+
+El módulo independiente del estudio está en [MisfitGames/](MisfitGames/README.md), junto a Sena y Fastcheckout. Implementa cuentas, preferencias, avisos, soporte, exportación y baja con Clerk dedicado y esquema propio. Las capacidades públicas permanecen desactivadas hasta preparar su aplicación Clerk, migración alojada y privacidad de las cuentas. La guía del módulo documenta contrato, pruebas y activación; no modifica los cron ni las claves de las aplicaciones existentes.
